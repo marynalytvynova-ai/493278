@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iPhone Selection</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #ffffff;
+      color: #111111;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #ffffff;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      padding: 18px 16px 28px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      margin: 8px 0 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: #666666;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #ececec;
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .phone-image {
+      width: 100%;
+      height: 154px;
+      object-fit: cover;
+      border-radius: 16px;
+      background: #f6f6f6;
+      margin-bottom: 10px;
+    }
+
+    .model {
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .color-dot.selected {
+      transform: scale(1.12);
+      border-color: #111111;
+      box-shadow: 0 0 0 3px rgba(17,17,17,0.08);
+    }
+
+    .white { background: #ffffff; border-color: #d8d8d8; }
+    .black { background: #111111; }
+    .green { background: #82b366; }
+    .orange { background: #f39c12; }
+    .blue { background: #2f5bea; }
+    .gray { background: #6b7280; }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      background: #111111;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .detail-card {
+      background: #ffffff;
+      border: 1px solid #ececec;
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.06);
+    }
+
+    .detail-image {
+      width: 100%;
+      height: 290px;
+      object-fit: cover;
+      border-radius: 20px;
+      background: #f6f6f6;
+      margin-bottom: 14px;
+    }
+
+    .detail-model {
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .selected-color-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .selected-color-label {
+      font-size: 14px;
+      color: #666666;
+    }
+
+    .selected-color-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.08);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #777777;
+      margin-bottom: 8px;
+    }
+
+    .months-value {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .slider {
+      width: 100%;
+      margin-bottom: 22px;
+      accent-color: #111111;
+    }
+
+    .back-btn {
+      background: #f3f4f6;
+      color: #111111;
+      margin-top: 12px;
+    }
+
+    .success-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .truck {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      animation: bounce 1.2s ease infinite;
+      z-index:2;
+    }
+
+    .checkmark {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: #22c55e;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      box-shadow: 0 14px 30px rgba(34, 197, 94, 0.28);
+      z-index: 2;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 18px;
+      border-radius: 3px;
+      top: 50%;
+      left: 50%;
+      opacity: 0.95;
+      animation: confetti-burst 1.9s ease-out forwards;
+      z-index: 1;
+    }
+
+    @keyframes confetti-burst {
+      0% {
+        transform: translate(-50%, -50%) rotate(0deg) scale(0.4);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @media (max-width: 360px) {
+      .grid { gap: 10px; }
+      .card { padding: 10px; }
+      .phone-image { height: 132px; }
+      .detail-image { height: 240px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="screen active" id="catalogScreen">
+      <h1 class="title">Choose Your iPhone</h1>
+      <p class="subtitle">Select a model, choose a color, and continue</p>
+      <div class="grid" id="productGrid"></div>
+    </section>
+
+    <section class="screen" id="detailScreen">
+      <h1 class="title">Your Selection</h1>
+      <p class="subtitle">Review your model and choose a payment period</p>
+
+      <div class="detail-card">
+        <img id="detailImage" class="detail-image" src="" alt="Selected iPhone">
+        <div id="detailModel" class="detail-model"></div>
+
+        <div class="selected-color-wrap">
+          <span class="selected-color-label">Selected color</span>
+          <div id="detailColorDot" class="selected-color-dot"></div>
+        </div>
+
+        <div class="range-labels">
+          <span>4 months</span>
+          <span>24 months</span>
+        </div>
+        <div id="monthsValue" class="months-value">12 months</div>
+        <input id="monthsSlider" class="slider" type="range" min="4" max="24" value="12" step="1">
+
+        <button class="btn" id="continueBtn">Continue</button>
+        <button class="btn back-btn" id="backBtn">Back</button>
+      </div>
+    </section>
+
+    <section class="screen" id="successScreen">
+      <div class="success-screen" id="successContent">
+        <div class="truck">
+  <svg width="96" height="96" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M3 7h11v8H3z" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 10h3l3 3v2h-6z" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="7" cy="17" r="2" stroke="#1f2937" stroke-width="1.8"/>
+    <circle cx="17" cy="17" r="2" stroke="#1f2937" stroke-width="1.8"/>
+  </svg>
+</div>
+<style>
+.truck { filter: grayscale(1) brightness(0); }
+</style>
+        <div class="checkmark">✓</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const products = [
+      
+      { model: 'iPhone 17', image: 'https://i.ibb.co/FkRtHVhR/0df8d8d9c5e862f10f851fbae13a6f9e.jpg', colors: ['white', 'black', 'green'] },
+      { model: 'iPhone 17', image: 'https://i.ibb.co/kPsz6F4/3df159593650011efbd5d1321890fcfe.jpg', colors: ['orange', 'blue', 'white'] },
+      { model: 'iPhone 17', image: 'https://i.ibb.co/mVsMD2rT/024dd95bbf84721af4a85d2c2707d7bd.jpg', colors: ['white', 'green', 'black'] },
+      { model: 'iPhone 17', image: 'https://i.ibb.co/DPmbvBrL/72f28a99d3007d04817639ee9ec0f3aa.jpg', colors: ['gray', 'white', 'black'] },
+      { model: 'iPhone 17', image: 'https://i.ibb.co/DDM5Z2Qq/74f88bcc987cb86d6b2192cad51bcef9.jpg', colors: ['orange', 'green', 'white'] },
+      { model: 'iPhone 17', image: 'https://i.ibb.co/hRZVWmnc/827bab07251bd3755d994e494e10a488.jpg', colors: ['orange', 'blue', 'white'] },
+      { model: 'iPhone 16 Pro Max', image: 'https://i.ibb.co/6R53rk90/abc852d3c974dab786529198d30a18cc.jpg', colors: ['gray', 'white', 'black'] }
+    ];
+
+    const productGrid = document.getElementById('productGrid');
+    const catalogScreen = document.getElementById('catalogScreen');
+    const detailScreen = document.getElementById('detailScreen');
+    const successScreen = document.getElementById('successScreen');
+    const detailImage = document.getElementById('detailImage');
+    const detailModel = document.getElementById('detailModel');
+    const detailColorDot = document.getElementById('detailColorDot');
+    const monthsSlider = document.getElementById('monthsSlider');
+    const monthsValue = document.getElementById('monthsValue');
+    const continueBtn = document.getElementById('continueBtn');
+    const backBtn = document.getElementById('backBtn');
+    const successContent = document.getElementById('successContent');
+
+    let selectedProduct = null;
+
+    function renderCatalog() {
+      products.forEach((product, index) => {
+        product.selectedColor = product.colors[0];
+
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const colorDots = product.colors.map((color, i) => `
+          <button
+            type="button"
+            class="color-dot ${color} ${i === 0 ? 'selected' : ''}"
+            data-index="${index}"
+            data-color="${color}"
+            aria-label="${color}"
+          ></button>
+        `).join('');
+
+        card.innerHTML = `
+          <img class="phone-image" src="${product.image}" alt="${product.model}">
+          <div class="model">${product.model}</div>
+          <div class="color-row">${colorDots}</div>
+          <button class="btn" data-add="${index}">Add to Cart</button>
+        `;
+
+        productGrid.appendChild(card);
+      });
+    }
+
+    function showScreen(screen) {
+      [catalogScreen, detailScreen, successScreen].forEach(item => item.classList.remove('active'));
+      screen.classList.add('active');
+    }
+
+    function updateDetailScreen() {
+      if (!selectedProduct) return;
+      detailImage.src = selectedProduct.image;
+      detailImage.alt = selectedProduct.model;
+      detailModel.textContent = selectedProduct.model;
+      detailColorDot.className = `selected-color-dot ${selectedProduct.selectedColor}`;
+      monthsValue.textContent = `${monthsSlider.value} months`;
+    }
+
+    function openDetail(index) {
+      selectedProduct = { ...products[index] };
+      monthsSlider.value = 12;
+      updateDetailScreen();
+      showScreen(detailScreen);
+    }
+
+    function launchConfetti() {
+      const palette = ['#22c55e', '#2563eb', '#f59e0b', '#ef4444', '#a855f7', '#14b8a6'];
+      for (let i = 0; i < 110; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.background = palette[i % palette.length];
+        piece.style.setProperty('--x', `${(Math.random() * 820 - 410).toFixed(0)}px`);
+        piece.style.setProperty('--y', `${(Math.random() * 900 - 450).toFixed(0)}px`);
+        piece.style.setProperty('--r', `${(Math.random() * 760 - 380).toFixed(0)}deg`);
+        piece.style.animationDelay = `${(Math.random() * 0.18).toFixed(2)}s`;
+        successContent.appendChild(piece);
+        setTimeout(() => piece.remove(), 2000);
+      }
+    }
+
+    productGrid.addEventListener('click', (event) => {
+      const colorButton = event.target.closest('.color-dot');
+      if (colorButton) {
+        const index = Number(colorButton.dataset.index);
+        const color = colorButton.dataset.color;
+        const parent = colorButton.parentElement;
+        parent.querySelectorAll('.color-dot').forEach(dot => dot.classList.remove('selected'));
+        colorButton.classList.add('selected');
+        products[index].selectedColor = color;
+        return;
+      }
+
+      const addButton = event.target.closest('[data-add]');
+      if (addButton) {
+        openDetail(Number(addButton.dataset.add));
+      }
+    });
+
+    monthsSlider.addEventListener('input', () => {
+      monthsValue.textContent = `${monthsSlider.value} months`;
+    });
+
+    continueBtn.addEventListener('click', () => {
+      showScreen(successScreen);
+      launchConfetti();
+    });
+
+    backBtn.addEventListener('click', () => {
+      showScreen(catalogScreen);
+    });
+
+    renderCatalog();
+  </script>
+</body>
+</html>
